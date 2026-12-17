@@ -374,11 +374,12 @@
         <h2>Acerca del juego</h2>
         <div class="info-content">
             <p>Creado por DX GAMES</p>
-            <p><strong>Versión: v1.1.0</strong></p> 
+            <p><strong>Versión: v1.1.1</strong></p> 
             <br>
             
             <h3 style="color: #ffcc00; text-align: center; margin-bottom: 5px;">Registro de cambios</h3>
             <ul style="text-align: left; font-size: 0.95em; padding-left: 20px;">
+                <li>v1.1.1: Catálogo de música reducido a Pixel Polka, Pixel Apple y Nostalgia.</li>
                 <li>v1.1.0: Nuevos gráficos en todo el juego.</li>
                 <li>v1.0.0: Lanzamiento del juego.</li>
             </ul>
@@ -515,7 +516,20 @@
             storeWalletDisplayPopup.textContent = `💰 Tus Coins: ${playerCoins}`;
 
             const storedMusic = localStorage.getItem('dxGamesUnlockedMusic');
-            if (storedMusic) unlockedMusicIds = JSON.parse(storedMusic);
+            if (storedMusic) {
+                try { unlockedMusicIds = JSON.parse(storedMusic); } catch (e) { unlockedMusicIds = [0, 6]; }
+                if (!Array.isArray(unlockedMusicIds)) unlockedMusicIds = [0, 6];
+                // v1.1.1: canciones retiradas (ids 3, 4 y 5). Si ya estaban
+                // compradas, se reembolsan 1000 Coins por cada una, una sola vez,
+                // y la lista guardada queda limpia con los ids vigentes.
+                const VALID_MUSIC_IDS = [0, 1, 2, 6];
+                const removedOwned = unlockedMusicIds.filter(id => [3, 4, 5].includes(id));
+                if (removedOwned.length) playerCoins += removedOwned.length * 1000;
+                unlockedMusicIds = [...new Set(unlockedMusicIds.filter(id => VALID_MUSIC_IDS.includes(id)))];
+                if (!unlockedMusicIds.includes(0)) unlockedMusicIds.push(0);
+                if (!unlockedMusicIds.includes(6)) unlockedMusicIds.push(6);
+                saveUserData();
+            }
         }
 
         function saveUserData() {
@@ -548,16 +562,13 @@
         // --- DATOS DE MÚSICA ---
         let currentBGMIndex = 0; 
         const BGM_OPTIONS = [
-            { id: 0, name: "Pixel Polkka", url: "https://archive.org/download/ievan-polkka-8-bit-chiptune_202512/Ievan%20Polkka%208-Bit%20Chiptune.mp3", price: 0 },
+            { id: 0, name: "Pixel Polka", url: "https://archive.org/download/ievan-polkka-8-bit-chiptune_202512/Ievan%20Polkka%208-Bit%20Chiptune.mp3", price: 0 },
             { id: 1, name: "Pixel Apple", url: "https://archive.org/download/bad-apple-8-bit-tribute-to-nomico-8-bit-universe/Bad%20Apple%21%21%20%5B8%20Bit%20Tribute%20to%20Nomico%5D%20-%208%20Bit%20Universe.mp3", price: 1000 },
             { id: 2, name: "Nostalgia", url: "https://archive.org/download/TetrisThemeMusic/Tetris.mp3", price: 1000 },
-            { id: 3, name: "Botín del Rescate", url: "https://archive.org/download/bella-ciao-8-bit-version/Bella%20Ciao-8%20Bit%20Version.mp3", price: 1000 },
-            { id: 4, name: "Ritmo de la Fortuna", url: "https://archive.org/download/katyusha-8-bit_202512/Katyusha%20%288-bit%29.mp3", price: 1000 },
-            { id: 5, name: "Ritmo de Asalto", url: "https://archive.org/download/german-military-march-erika-8-bit-cover/German%20Military%20March%20-%20Erika%208%20bit%20cover.mp3", price: 1000 },
             { id: 6, name: "Sin Música (🔇)", url: null, price: 0 }
         ];
         
-        const GAME_VERSION = "v1.1.0"; 
+        const GAME_VERSION = "v1.1.1"; 
 
         const soundToggleBtn = document.getElementById('sound-toggle');
         const vibrationToggleBtn = document.getElementById('vibration-toggle');
